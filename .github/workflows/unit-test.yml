@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-latest", "macos-15-intel", "windows-latest"]
+        os: ["ubuntu-24.04", "macos-15-intel", "windows-latest"]
         vers: [ {pt_ver: "1.10.0", tv_ver: "0.11.1"}, {pt_ver: "latest", tv_ver: "latest"} ]
         include:
           - os: macos-latest
@@ -50,9 +50,9 @@ jobs:
             fi
          else
             if [[ "$TORCHVISION_VER" == "latest" && "$PYTORCH_VER" == "latest" ]]; then
-              conda install pytorch torchvision cpuonly -c pytorch
+              conda install pytorch torchvision cpuonly "mkl<2024.1" -c pytorch
             else
-              conda install pytorch=$PYTORCH_VER torchvision=$TORCHVISION_VER cpuonly -c pytorch
+              conda install pytorch=$PYTORCH_VER torchvision=$TORCHVISION_VER cpuonly "mkl<2024.1" -c pytorch
             fi
          fi
       - name: Install TinyNeuralNetwork
@@ -90,18 +90,18 @@ jobs:
           python tracer_test.py -v -k mobilenet
   misc-check:
     name: Misc checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         shell: bash -l {0}
     steps:
-      - uses: actions/checkout@v2
-      - uses: conda-incubator/setup-miniconda@v2
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
         with:
           auto-update-conda: true
           python-version: 3.9
       - name: Install PyTorch
-        run: conda install pytorch torchvision cpuonly -c pytorch
+        run: conda install pytorch torchvision cpuonly "mkl<2024.1" -c pytorch
       - name: Install TinyNeuralNetwork
         run: pip install .
       - name: Check op matrix
