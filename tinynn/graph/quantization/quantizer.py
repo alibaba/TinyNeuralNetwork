@@ -49,9 +49,9 @@ from tinynn.graph.tracer import (
     TraceGraph,
     TraceNode,
     load_creation_funcs,
-    module_constructor_lines,
     override_current_trace_graph,
     qualified_name,
+    register_constructor_line,
     trace,
 )
 from tinynn.util.train_util import get_logger, get_module_device
@@ -1518,7 +1518,7 @@ class QATQuantizer(object):
                         graph.module_unique_name_dict[id(fake_quant)] = fake_quant_name
                         graph.module_original_name_dict[id(fake_quant)] = fake_quant_name
 
-                        module_constructor_lines[id(fake_quant)] = f'{qualified_name(fake_quant_cls)}()'
+                        register_constructor_line(fake_quant, f'{qualified_name(fake_quant_cls)}()')
 
                         graph.insert_between(prev_node, node, fake_quant, move_idx=True, tensor_ptrs=set([ptr]))
                         node_map[ptr] = graph.nodes_map[fake_quant_name]
@@ -1646,7 +1646,7 @@ class QATQuantizer(object):
             graph.module_original_name_dict[id(fake_quant)] = f'fake_quant_{idx}'
 
             fake_quant_cls = type(fake_quant)
-            module_constructor_lines[id(fake_quant)] = f'{qualified_name(fake_quant_cls)}()'
+            register_constructor_line(fake_quant, f'{qualified_name(fake_quant_cls)}()')
 
             graph.insert_after(node, fake_quant)
 
@@ -1664,7 +1664,7 @@ class QATQuantizer(object):
                     graph.module_unique_name_dict[id(fake_dequant)] = f'fake_dequant_{idx}_{rev_idx}'
                     graph.module_original_name_dict[id(fake_dequant)] = f'fake_dequant_{idx}_{rev_idx}'
 
-                    module_constructor_lines[id(fake_dequant)] = f'{qualified_name(fake_dequant_cls)}()'
+                    register_constructor_line(fake_dequant, f'{qualified_name(fake_dequant_cls)}()')
                     modules.append(fake_dequant)
 
                 graph.insert_before(node, modules, move_idx=True)
@@ -1677,7 +1677,7 @@ class QATQuantizer(object):
                 graph.module_unique_name_dict[id(fake_dequant)] = f'fake_dequant_{idx}'
                 graph.module_original_name_dict[id(fake_dequant)] = f'fake_dequant_{idx}'
 
-                module_constructor_lines[id(fake_dequant)] = f'{qualified_name(fake_dequant_cls)}()'
+                register_constructor_line(fake_dequant, f'{qualified_name(fake_dequant_cls)}()')
 
                 if len(node.prev_nodes) > 1:
                     # Insert 'fake_dequant' node before type conversion operators
@@ -1912,7 +1912,7 @@ class QATQuantizer(object):
             graph.module_original_name_dict[id(float_functional)] = module_name
 
             float_functional_cls = type(float_functional)
-            module_constructor_lines[id(float_functional)] = f'{qualified_name(float_functional_cls, short=True)}()'
+            register_constructor_line(float_functional, f'{qualified_name(float_functional_cls, short=True)}()')
 
             new_node = TraceNode(float_functional, cur_graph=graph)
             graph.nodes_map[new_node.unique_name] = new_node
@@ -2282,7 +2282,7 @@ class QATQuantizer(object):
                 else:
                     arg_str = ''
 
-            module_constructor_lines[id(new_func)] = f'{qualified_name(relu_cls)}({arg_str})'
+            register_constructor_line(new_func, f'{qualified_name(relu_cls)}({arg_str})')
             graph.replace_node_module(node, new_func)
 
         # Rewrite dropout as nn.Dropout() for models in training mode
@@ -2313,7 +2313,7 @@ class QATQuantizer(object):
             else:
                 arg_str = f'{p}'
 
-            module_constructor_lines[id(new_dropout)] = f'{qualified_name(dropout_cls)}({arg_str})'
+            register_constructor_line(new_dropout, f'{qualified_name(dropout_cls)}({arg_str})')
             graph.replace_node_module(node, new_dropout)
 
         # Add contiguous nodes for partially-supported OPs
@@ -2614,7 +2614,7 @@ class QATQuantizer(object):
                 graph.module_unique_name_dict[id(fake_dequant)] = fake_dequant_name
                 graph.module_original_name_dict[id(fake_dequant)] = fake_dequant_name
 
-                module_constructor_lines[id(fake_dequant)] = f'{qualified_name(fake_dequant_cls)}()'
+                register_constructor_line(fake_dequant, f'{qualified_name(fake_dequant_cls)}()')
 
                 new_node = graph.insert_new_after(
                     node, fake_dequant, [cell_state], [[1, 1]], before_node=node.next_nodes[0]
@@ -2735,7 +2735,7 @@ class QATQuantizer(object):
                         graph.module_original_name_dict[id(fake_quant)] = fake_quant_name
 
                         fake_quant_cls = type(fake_quant)
-                        module_constructor_lines[id(fake_quant)] = f'{qualified_name(fake_quant_cls)}()'
+                        register_constructor_line(fake_quant, f'{qualified_name(fake_quant_cls)}()')
 
                         graph.insert_between(node, next_node, fake_quant, move_idx=True, tensor_ptrs=[ptr])
                         node_map[ptr] = graph.nodes_map[fake_quant_name]
@@ -2779,7 +2779,7 @@ class QATQuantizer(object):
                         graph.module_unique_name_dict[id(fake_dequant)] = fake_dequant_name
                         graph.module_original_name_dict[id(fake_dequant)] = fake_dequant_name
 
-                        module_constructor_lines[id(fake_dequant)] = f'{qualified_name(fake_dequant_cls)}()'
+                        register_constructor_line(fake_dequant, f'{qualified_name(fake_dequant_cls)}()')
 
                         graph.insert_between(prev_node, node, fake_dequant, move_idx=True, tensor_ptrs=set([ptr]))
                         node_map[ptr] = graph.nodes_map[fake_dequant_name]
@@ -2856,7 +2856,7 @@ class QATQuantizer(object):
             graph.module_original_name_dict[id(fake_quant)] = f'fake_activ_quant_{idx}'
 
             fake_quant_cls = type(fake_quant)
-            module_constructor_lines[id(fake_quant)] = f'{qualified_name(fake_quant_cls)}()'
+            register_constructor_line(fake_quant, f'{qualified_name(fake_quant_cls)}()')
 
             graph.insert_after(node, fake_quant)
 
@@ -2866,7 +2866,7 @@ class QATQuantizer(object):
             graph.module_original_name_dict[id(fake_dequant)] = f'fake_activ_dequant_{idx}'
 
             fake_dequant_cls = type(fake_dequant)
-            module_constructor_lines[id(fake_dequant)] = f'{qualified_name(fake_dequant_cls)}()'
+            register_constructor_line(fake_dequant, f'{qualified_name(fake_dequant_cls)}()')
 
             graph.insert_after(node, fake_dequant)
 
