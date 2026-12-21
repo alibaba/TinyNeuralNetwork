@@ -130,10 +130,8 @@ class QLayerNorm(nn.Module):
         weight_fq = self.q_weight(self.weight)
         bias_fq = self.q_bias(self.bias)
         norm = self.f_mul_1.mul(diff, q_std_inverse)
-        weight_fq_expand = weight_fq.expand_as(norm)
-        norm_alpha = self.f_mul_2.mul(norm, weight_fq_expand)
-        bias_fq_expand = bias_fq.expand_as(norm_alpha)
-        return self.f_add_2.add(norm_alpha, bias_fq_expand)
+        norm_alpha = self.f_mul_2.mul(norm, weight_fq)
+        return self.f_add_2.add(norm_alpha, bias_fq)
 
 
 class QRMSNorm(nn.Module):
@@ -170,5 +168,4 @@ class QRMSNorm(nn.Module):
 
         weight_fq = self.q_weight(self.weight)
         norm = self.f_mul_1.mul(input, q_rms)
-        weight_fq_expand = weight_fq.expand_as(norm)
-        return self.f_mul_2.mul(norm, weight_fq_expand)
+        return self.f_mul_2.mul(norm, weight_fq)

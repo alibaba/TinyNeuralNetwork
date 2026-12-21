@@ -4,6 +4,7 @@ import gc
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -164,6 +165,41 @@ class TestModelMeta(type):
 
 class TestModel(unittest.TestCase, metaclass=TestModelMeta):
     pass
+
+
+class TestQuantizedLayerNorm(unittest.TestCase):
+    def test_affine_params_are_not_expanded(self):
+        class Model(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.fc = torch.nn.Linear(64, 64)
+                self.norm = torch.nn.LayerNorm(64)
+                torch.nn.init.normal_(self.norm.weight, 1.0, 0.1)
+                torch.nn.init.normal_(self.norm.bias, 0.0, 0.1)
+
+            def forward(self, x):
+                return self.norm(self.fc(x))
+
+        inputs = torch.randn(1, 1024, 64)
+        config = {'force_overwrite': True}
+        extra_kwargs = {}
+        if sys.platform == 'win32':
+            config.update({'backend': 'fbgemm', 'per_tensor': False})
+            extra_kwargs.update({'quantize_target_type': 'int8'})
+
+        with tempfile.TemporaryDirectory() as d:
+            with model_tracer():
+                quantizer = QATQuantizer(Model(), inputs, work_dir=d, config=config)
+                qat_model = quantizer.quantize()
+
+            with torch.no_grad():
+                qat_model(inputs)
+                qat_model.eval()
+                model = torch.quantization.convert(qat_model)
+                TFLiteConverter(model, inputs, f'{d}/model.tflite', **extra_kwargs).convert()
+
+            # An expanded weight or bias would add a 1024x64 int8 constant (64 KiB)
+            self.assertLess(os.path.getsize(f'{d}/model.tflite'), 64 * 1024)
 
 
 if __name__ == '__main__':
