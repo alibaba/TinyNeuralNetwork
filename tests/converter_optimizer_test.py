@@ -1993,6 +1993,49 @@ class ConverterOptimizerTester(unittest.TestCase):
             self.assertEqual(tfl_model.Subgraphs(0).Operators(i).InputsLength(), 1)
             self.assertEqual(tfl_model.Subgraphs(0).Operators(i).OutputsLength(), 1)
 
+    def test_fuse_quant_dequant_with_type_and_reshape(self):
+        class TestModel(nn.Module):
+            def forward(self, x):
+                x = torch.quantize_per_tensor(x, 0.05, 128, torch.quint8)
+                a, b = torch.chunk(x, 2, -1)
+                a = a.reshape(1, 1, 1, 20)
+                b = b.reshape(1, 1, 1, 20)
+                return torch.dequantize(a), torch.dequantize(b)
+
+        model = TestModel()
+        model.eval()
+
+        dummy_input = torch.randn(1, 1, 40)
+        model_path = get_model_path()
+        converter = TFLiteConverter(
+            model,
+            dummy_input,
+            model_path,
+            nchw_transpose=False,
+            fuse_quant_dequant=True,
+            quantize_input_output_type='int8',
+            quantize_target_type='int8',
+        )
+        converter.convert()
+
+        tfl_model = parse_model(model_path)
+        subgraph = tfl_model.Subgraphs(0)
+        self.assertEqual(tfl_model.SubgraphsLength(), 1)
+        self.assertEqual(subgraph.InputsLength(), 1)
+        self.assertEqual(subgraph.OutputsLength(), 2)
+        self.assertEqual(subgraph.Tensors(subgraph.Inputs(0)).Type(), tflite.TensorType.INT8)
+        for i in range(2):
+            self.assertEqual(subgraph.Tensors(subgraph.Outputs(i)).Type(), tflite.TensorType.INT8)
+        self.assertEqual(subgraph.OperatorsLength(), 2)
+        self.assertEqual(
+            tfl_model.OperatorCodes(subgraph.Operators(0).OpcodeIndex()).DeprecatedBuiltinCode(),
+            tflite.BuiltinOperator.RESHAPE,
+        )
+        self.assertEqual(
+            tfl_model.OperatorCodes(subgraph.Operators(1).OpcodeIndex()).DeprecatedBuiltinCode(),
+            tflite.BuiltinOperator.SPLIT,
+        )
+
     def test_branch_expand_transpose(self):
         class TestModel(nn.Module):
             def forward(self, x):

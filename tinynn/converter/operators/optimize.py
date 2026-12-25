@@ -2138,6 +2138,9 @@ class GraphOptimizer(object):
         num_actions = 0
         for node in unique_nodes:
             op = node['op']
+            # Keep reshape ops from being moved in between the graph input and the quantize op that is going to be fused
+            if self.is_fused_input_quantize_node(node):
+                continue
             dim_indice = op_input_dims(op)
             input_indices = op_input_indices(op)
 
@@ -3437,6 +3440,17 @@ class GraphOptimizer(object):
         self.graph.outputs.clear()
         self.graph.outputs.extend(unpacked_outputs)
         self.graph.add_outputs(output_names)
+
+    def is_fused_input_quantize_node(self, node: ig.Vertex) -> bool:
+        if not self.fuse_quant or node['node_type'] != ExtendedOperator.QUANTIZE:
+            return False
+        input_name = node['op'].inputs[0].name
+        prev_node = self.graph.graph.vs.find(name=self.graph.tensor_node_map[input_name])
+        if prev_node['node_type'] != ExtendedOperator.INPUT_NODE:
+            return False
+        if self.fuse_input_indices is None:
+            return True
+        return self.graph.inputs.index(input_name) in self.fuse_input_indices
 
     @class_conditional(lambda self: self.fuse_quant)
     def fuse_quant_dequant_nodes(self):
