@@ -1834,6 +1834,25 @@ class ConverterOPTester(unittest.TestCase):
         tfl_output = tfl_run_model(model_path, dummy_input, dummy_output)
         assert_close(dummy_output, tfl_output, check_stride=False)
 
+    def test_chunk_empty_dimension(self):
+        dummy_input = torch.empty(2, 0)
+
+        def unpacked_model(x):
+            return list(torch.chunk(x, 3, -1))
+
+        def unsafe_chunk_model(x):
+            return list(torch.ops.aten.unsafe_chunk(x, 3, -1))
+
+        for model in (unpacked_model, unsafe_chunk_model):
+            with self.subTest(model=model.__name__):
+                model_path = get_model_path()
+                converter = TFLiteConverter(model, dummy_input, model_path, nchw_transpose=False)
+                converter.convert()
+
+                dummy_output = model(dummy_input)
+                tfl_output = tfl_run_model(model_path, dummy_input, dummy_output)
+                assert_close(dummy_output, tfl_output, check_stride=False)
+
     def test_repeat_interleave_single_dim(self):
         dummy_input = torch.randn(10, dtype=torch.float32)
 

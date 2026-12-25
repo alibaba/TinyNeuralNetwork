@@ -148,7 +148,7 @@ class PrimConstantChunkConverter(PrimOperatorConverter):
                 dim += len(self.input_tensors[0].shape)
 
             dim_size = self.input_tensors[0].size(dim)
-            if chunks > dim_size:
+            if 0 < dim_size < chunks:
                 chunks = dim_size
 
             input_tensor = self.find_or_create_input(0, graph_converter)
