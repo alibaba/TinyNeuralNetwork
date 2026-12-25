@@ -274,7 +274,7 @@ class OperatorConverter(ABC):
         while True:
             input_product_scale = input_tensor.quantization.scale * weight_tensor.quantization.scale
             scale = input_product_scale / output_tensor.quantization.scale
-            shift = 127 + 31 - 32 - (fp32_to_bits(scale) >> 23)
+            shift = 127 + 31 - 32 - int(fp32_to_bits(scale) >> 23)
             if shift >= 32:
                 updated = True
                 weight_tensor.quantization.scale *= 10
