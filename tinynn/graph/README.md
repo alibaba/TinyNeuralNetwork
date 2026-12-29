@@ -35,7 +35,7 @@ According to the official PyTorch tutorial, you'll have to do the following thin
 2. Rewrite the unsupported OPs (e.g. torch.add(x, y) -> FloatFunctional.add(x, y))
 3. Fuse the modules (e.g. Conv + BatchNorm + ReLU -> ConvBnReLU)
 4. Convert the model to the quantized version
-5. JIT Tracing and seralize it to a TorchScript model file
+5. JIT Tracing and serialize it to a TorchScript model file
 6. Running the inference through PyTorch Mobile
 
 Step 1-3 require a lot of manual work, which are pretty cumbersome and error-prone. Therefore, we have come up with the idea to write an automatic quantization preparation tool.

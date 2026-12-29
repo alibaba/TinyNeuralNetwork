@@ -173,7 +173,7 @@ def equalize_model(model: nn.Module, dummy_input, threshold=0.5, iters=2) -> Tup
 def cross_layer_equalize(
     model: nn.Module, dummy_input, device, threshold=0.5, work_dir="out", cle_iters=2, hba_flag=False
 ) -> nn.Module:
-    """Higher-level API to perform Cross-Layer Equalization(CLE) and High Bias Abosrb (HBA) on the given model.
+    """Higher-level API to perform Cross-Layer Equalization(CLE) and High Bias Absorb (HBA) on the given model.
 
     Args:
         model: The bn of model should be fused into conv.
@@ -224,7 +224,7 @@ def bias_absorb_helper_(layer1, layer2, model, origin_model):
     zero = torch.zeros_like(c)
     c = torch.where(c < 0, zero, c).to(torch.float)
     cur_weight = cur_conv.weight.data
-    # sum along 3rd and 4rd aixs
+    # sum along 3rd and 4th axes
     reduced_weight = cur_weight.sum(dim=[2, 3])
     if reduced_weight.shape[1] == 1:
         # for dw conv

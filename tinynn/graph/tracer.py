@@ -337,7 +337,7 @@ class ConstantNode(object):
         # Data type
         self.dtype = str(dtype)
 
-        # Please refer to the the description of those properties in `TraceFunction`
+        # Please refer to the description of those properties in `TraceFunction`
         self.kind = 'tensor'
         self.func_type = 'tensor'
         self.full_name = 'torch.tensor'
@@ -1903,7 +1903,7 @@ class TraceGraph(object):
         # Whether the tracing is completed or not
         self.inited = False
 
-        # Whether the graph is rewrited to be a quantized one
+        # Whether the graph is rewritten to be a quantized one
         self.quantized = False
 
         # Generated code
@@ -2259,7 +2259,7 @@ class TraceGraph(object):
         mod_cache_dict = dict()
         for node in self.constant_nodes + self.forward_nodes + self.other_init_nodes:
             if node.unique_name in generated_node or id(node.module) in mod_ids:
-                log.info(f"skip dumplicate node code gen {node.unique_name}")
+                log.info(f"skip duplicate node code gen {node.unique_name}")
                 continue
 
             generated_node.append(node.unique_name)

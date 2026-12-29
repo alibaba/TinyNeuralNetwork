@@ -303,7 +303,7 @@ class CommonGraph(object):
         Args:
             node (ig.Vertex): An op node
             input_idx (int): the index of the input tensor
-            new_tensor (tfl.Tensor): The tensor to be be used
+            new_tensor (tfl.Tensor): The tensor to be used
             return_ids (bool): Return the ids instead of removing the edges. Defaults to False.
             skip (int): Number of items to skip
 

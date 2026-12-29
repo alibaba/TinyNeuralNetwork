@@ -441,7 +441,7 @@ class _ConvTransposeBnNd(nn.modules.conv._ConvTransposeNd, fm._FusedModule):
         self.bn.reset_running_stats()
         torch.nn.init.uniform_(self.bn.weight)
         torch.nn.init.zeros_(self.bn.bias)
-        # note: below is actully for conv, not BN
+        # note: below is actually for conv, not BN
         if self.bias is not None:
             fan_in, _ = torch.nn.init._calculate_fan_in_and_fan_out(self.weight)
             bound = 1 / math.sqrt(fan_in)

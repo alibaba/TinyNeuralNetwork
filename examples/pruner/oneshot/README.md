@@ -17,7 +17,7 @@ The parameters are listed as follows.
 If you want to adjust the pruning rate of a particular operator, we will recommend that generating a configuration file with all prunable nodes via `pruner.generate_config(args.config)` (see the demo for details).
 
 ## Oneshot pruning code description
-The flow of the code is decribed as follows.
+The flow of the code is described as follows.
 1. Parse the configuration file
 2. Generate a `OneshotPruner` object from the configuration file (parsing configuration and dealing with dependencies between operators in the computation graph)
 3. Generate a configuration file with pruning rates for each layer inplace. You can modify the pruning rates for specific operators. (optional)

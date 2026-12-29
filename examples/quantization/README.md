@@ -18,7 +18,7 @@ as the backend for quantization and focuses on optimizing its usability (**Pleas
 + A more efficient `prepare_qat` function that automatically fuses the operators within the graph and performs the analysis for mixed precision quantization (*which is equivalent to steps 3, 4 above*)
 + Use direct conversion from TorchScript to TFLite (*supporting both floating-point and quantized models*) to simplify the end-to-end deployment.
 
-## Suppored quantization methods
+## Supported quantization methods
 - [Quantization-aware training](qat.py)
 - [Post training quantization](post.py)
 - Dynamic quantization [via TFLiteConverter (Recommended)](../converter/dynamic.py) / [via DynamicQuantizer (Not recommended)](dynamic.py)

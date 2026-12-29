@@ -467,7 +467,7 @@ class QATQuantizer(object):
         self.set_model_mode(preserve=True)
 
         if self.rewrite_graph:
-            # Retrives the name of the model from type info
+            # Retrieves the name of the model from type info
             model_name = type(self.model).__name__
             model_name_q = f'Q{model_name}'
             model_name_q_lower = f'{model_name}_q'.lower()
@@ -491,7 +491,7 @@ class QATQuantizer(object):
             # Generate the code for the modified model
             # We will try to do some op fusion and rewriting in the `rewrite_quantize_graph` function.
             # By default, we will try to insert QuantStubs before every input and DeQuantStubs after every output in
-            # the generated graph. If this doesn't suit your needs, e.g. you have intergal/quantized inputs or want to
+            # the generated graph. If this doesn't suit your needs, e.g. you have integral/quantized inputs or want to
             # skip the quantization rewrite for some ops, then you may modify the code generated freely and remember to
             # skip this step so it won't be overwritten.
             if self.force_overwrite or not os.path.exists(model_code_path) or not os.path.exists(model_weights_path):
@@ -3977,7 +3977,7 @@ class DeQuantizer(object):
         graph = trace(self.model, self.dummy_input, **self.extra_tracer_opts)
 
         if self.rewrite_graph:
-            # Retrives the name of the model from type info
+            # Retrieves the name of the model from type info
             model_name = type(self.model).__name__
             if model_name.endswith('_qat'):
                 model_name = model_name[:-4]

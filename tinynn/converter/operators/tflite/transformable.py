@@ -55,7 +55,7 @@ class TransformableOperator(BaseOperator):
             nhwc2nchw_perm = np.array([0, 4, 1, 2, 3], dtype='int32')
             nchw2nhwc_perm = np.array([0, 2, 3, 4, 1], dtype='int32')
         else:
-            assert False, f'Don\'t know how to wrap tranposes for {orig_input.tensor.ndim}d tensors'
+            assert False, f'Don\'t know how to wrap transposes for {orig_input.tensor.ndim}d tensors'
 
         nhwc2nchw_perm_tensor = self.create_attr_tensor(nhwc2nchw_perm)
         nchw2nhwc_perm_tensor = self.create_attr_tensor(nchw2nhwc_perm)
@@ -269,8 +269,8 @@ class GenericConvOperator(TransformableOperator):
             if input_tensor.shape[1] != weight_tensor.shape[1]:
                 warnings.warn(
                     'Group conv is not supported if official tflite interpreter is used. If that is the case for you,'
-                    ' plese pass in `group_conv_rewrite=True`. If you want to run the model with TFLite micro, then you'
-                    ' may also need to pass in `tflite_micro_rewrite=True`'
+                    ' please pass in `group_conv_rewrite=True`. If you want to run the model with TFLite micro, then'
+                    ' you may also need to pass in `tflite_micro_rewrite=True`'
                 )
             if weight_dim in (3, 4):
                 conv_op = tfl_ops.Conv2dOperator(
@@ -527,7 +527,7 @@ class GenericTransposeConvOperator(TransformableOperator):
         if output_tensor.shape[1] != weight_tensor.shape[1]:
             warnings.warn(
                 'Group transposed conv is not supported if official tflite interpreter is used. If that is the case'
-                ' for you, plese pass in `group_conv_rewrite=True`. If you want to run the model with TFLite micro,'
+                ' for you, please pass in `group_conv_rewrite=True`. If you want to run the model with TFLite micro,'
                 ' then you may also need to pass in `tflite_micro_rewrite=True`'
             )
 

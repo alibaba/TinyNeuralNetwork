@@ -5,7 +5,7 @@
 Identity pruning uses the variance of BatchNorm to determine the layers that have no effect on the network, and then eliminates this part of the redundancy.And achieve almost lossless accuracy.
 
 ## Identity pruning code description
-The flow of the code is decribed as follows.
+The flow of the code is described as follows.
 1. Create a `IdentityChannelPruner` object.
 2. Call the `pruner.prune()` method to prune the provided model (The data and the dimensions of the weight tensor and other related tensors of the operators will be updated, thus you will get a smaller model.)
 3. Perform finetuning on the pruned model.

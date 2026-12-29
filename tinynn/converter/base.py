@@ -106,7 +106,7 @@ class TFLiteConverter(object):
             max_transpose_dims (int): Max dimensions for the `Transpose` op. Defaults to -1, which means unlimited
             hybrid_conv (bool): Enable hybrid quantization for Conv2d and DepthwiseConv2d. Defaults to True
             hybrid_int16_lstm (bool): Enable hybrid int16 quantization for LSTM. Defaults to False
-            unroll_rnn (bool): Unrolling LSTM (translate LSTM to seperate ops). Defaults to False
+            unroll_rnn (bool): Unrolling LSTM (translate LSTM to separate ops). Defaults to False
             separated_rnn_gate_calc (bool): Separated calculation for every gate in RNN. Effective only when \
                 `unroll_rnn=True`. Defaults to False
             bypass_elementwise_passthrough_constraint (bool): Bypass constraints in elementwise passthrough passes. \

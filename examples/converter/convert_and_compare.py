@@ -32,7 +32,7 @@ def main_worker():
     # so that they can be compared with those generated with other backends.
     # You may also need to tune the optimize level to adjust the granularity of the comparison.
     # For example, using values like `GraphOptimizer.FOLD_BUFFER` or `GraphOptimizer.NO_OPTIMIZE`
-    # will ensure comparsion of the outputs in almost every layer,
+    # will ensure comparison of the outputs in almost every layer,
     # while with `GraphOptimizer.ALL_OPTIMIZE` or `GraphOptimizer.COMMON_OPTIMIZE`,
     # some intermediate layers will be skipped because they may be fused with other layers.
     converter = TFLiteConverter(

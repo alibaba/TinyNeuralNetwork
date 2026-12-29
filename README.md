@@ -30,7 +30,7 @@ We appreciate your help for improving our framework. More details are listed [he
 ## Basic modules
 
 + Computational graph capture: The Graph Tracer in TinyNeuralNetwork captures connectivity of PyTorch operators, which automates pruning and model quantization. It also supports code generation from PyTorch models to equivalent model description files (e.g. models.py).
-+ Dependency resolving: Modifying an operator often causes mismatch in subgraph, i.e. mismatch with other dependent operators. The Graph Modifier in TinyNeuralNetwork handles the mismatchs automatically within and between subgraphs to automate the computational graph modification.
++ Dependency resolving: Modifying an operator often causes mismatch in subgraph, i.e. mismatch with other dependent operators. The Graph Modifier in TinyNeuralNetwork handles the mismatches automatically within and between subgraphs to automate the computational graph modification.
 + Pruner: OneShot (L1, L2, FPGM), ADMM, NetAdapt, Gradual, End2End and other pruning algorithms have been implemented and will be opened gradually.
 + Quantization-aware training: TinyNeuralNetwork uses PyTorch's QAT as the backend (we also support simulated bfloat16 training) and optimizes its usability with automating the fusion of operators and quantization of computational graphs (the official implementation requires manual implementation by the user, which is a huge workload).
 + Model conversion: TinyNeuralNetwork supports conversion of floating-point and quantized PyTorch models to TFLite models for end-to-end deployment.
@@ -53,7 +53,7 @@ We appreciate your help for improving our framework. More details are listed [he
 
 ## Citation
 
-If you find this project useful in your research, please consider cite:
+If you find this project useful in your research, please consider citing:
 
 ```
 @misc{tinynn,
@@ -67,7 +67,7 @@ If you find this project useful in your research, please consider cite:
 ## Frequently Asked Questions
 
 Because of the high complexity and frequent updates of PyTorch, we cannot ensure that all cases are covered through automated testing.
-When you encounter problems You can check out the [FAQ](docs/FAQ.md), or join the Q&A group in DingTalk via the QR Code below.
+When you encounter problems, you can check out the [FAQ](docs/FAQ.md), or join the Q&A group in DingTalk via the QR Code below.
 
 
 ![img.png](docs/qa.png)
