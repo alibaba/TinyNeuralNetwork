@@ -36,7 +36,7 @@ INPUT_PATH_MAPPING = {}
 
 
 def main():
-    # [IMPORTANT] You need to setup your enviroment with the following dependencies.
+    # [IMPORTANT] You need to setup your environment with the following dependencies.
     # tensorrt https://docs.nvidia.com/deeplearning/tensorrt/install-guide/index.html#installing
     # onnxruntime-gpu
     # pycuda < 2021.1

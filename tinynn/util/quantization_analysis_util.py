@@ -20,7 +20,7 @@ def sqnr(x: torch.Tensor, y: torch.Tensor):
 
 
 def cosine(x: torch.Tensor, y: torch.Tensor, reduction: str = 'mean') -> torch.Tensor:
-    """calulate the cosine similarity between x and y"""
+    """calculate the cosine similarity between x and y"""
     if x.shape != y.shape:
         raise ValueError(f'Can not compute loss for tensors with different shape. ({x.shape} and {y.shape})')
     reduction = str(reduction).lower()
@@ -282,7 +282,7 @@ def get_weight_dis(
         model: We recommend use ptq-prepared model to draw fused weight distribution
         unique_name_list: You can set the layer which you want to get distribution, default to all layer of model
         nbins: Bins of distribution, default to be 256
-        save_path: Weight distribution fig weill saved at "[save_path]/weight_distribution"
+        save_path: Weight distribution fig will be saved at "[save_path]/weight_distribution"
         threshold: The threshold of weight range to used to prompt anomalies
         fig_size: Set fig size
     """
@@ -299,7 +299,7 @@ def get_weight_dis(
                 op_type = type(mod).__name__
                 x = mod.weight.cpu()
                 if op_type in dir(torch.nn.intrinsic.qat) and hasattr(mod, 'bn'):
-                    # Use torch.nn.util.fusion.fuse_conv_bn_weights to caculate bn_fused conv's weight.
+                    # Use torch.nn.util.fusion.fuse_conv_bn_weights to calculate bn_fused conv's weight.
                     bn_var_rsqrt = torch.rsqrt(mod.bn.running_var + mod.bn.eps)
                     x = mod.weight * (mod.bn.weight * bn_var_rsqrt).reshape([-1] + [1] * (len(mod.weight.shape) - 1))
                     x = x.cpu()

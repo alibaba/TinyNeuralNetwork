@@ -3196,7 +3196,7 @@ class GraphOptimizer(object):
                 old_transpose = filtered_dict[name]
                 assert (
                     transpose == old_transpose
-                ), f"outputs {i} points to an exising tensor {name}, but their property `output_transpose` is different"
+                ), f"output {i} points to an existing tensor {name}, but their property `output_transpose` is different"
             else:
                 filtered_dict[name] = transpose
 

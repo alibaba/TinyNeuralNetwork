@@ -266,7 +266,7 @@ def get_logger(name: str, level: typing.Optional[str] = None) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(level)
 
-    # Initialze the log level of the logger. Other possible values are `INFO`, `DEBUG` and `ERROR`
+    # Initialize the log level of the logger. Other possible values are `INFO`, `DEBUG` and `ERROR`
     logging.basicConfig(format='%(levelname)s (%(name)s) %(message)s')
 
     loggers.append(logger)

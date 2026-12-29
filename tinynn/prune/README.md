@@ -44,7 +44,7 @@
 
 ## ImageNet
 
-#### Comparsion of results on MobileNet-V1 between TinyNeuralNetwork and the original paper
+#### Comparison of results on MobileNet-V1 between TinyNeuralNetwork and the original paper
 
 Since the pre-trained model is not provided in the paper, we trained a model with similar accuracy and did pruning on top of that to minimize the error.
 + Accuracy in the paper: 70.5%
@@ -60,7 +60,7 @@ Since the pre-trained model is not provided in the paper, we trained a model wit
 | MobileNetV1-0.5（TinyNeuralNetwork, OneShotPruner, l1_norm）  | 64.7% | ↓ 5.7%   |
 | MobileNetV1-0.5（TinyNeuralNetwork, GradualPruner, l2_norm）  | 65.6% | ↓ 4.9%   |
 
-#### Comparsion of results on MobileNet-V1 between TinyNeuralNetwork and AMC
+#### Comparison of results on MobileNet-V1 between TinyNeuralNetwork and AMC
 
 The [pretrained model](https://github.com/mit-han-lab/amc-models#download-the-pretrained-models) provided in the AMC repo is used as a baseline model to ensure fair comparison.
 + Baseline model accuracy: 71.4%

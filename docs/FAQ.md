@@ -155,7 +155,7 @@ transforms = transforms.Compose(
 )
 ```
 
-Except for the Resize process, `ToTensor` converts the data to floating point and divides it by 255, then `Normalize` performs normalization according to `mean=(0.4914, 0.4822, 0.4465)` and `std=(0.2023, 0.1994, 0.2010)`. In this case, it is simliar to the normalization of `mean=114.3884` and `std=58.3021`, which of course leads to some accuracy loss. If you want to have higher accuracy, you can try out the following things.
+Except for the Resize process, `ToTensor` converts the data to floating point and divides it by 255, then `Normalize` performs normalization according to `mean=(0.4914, 0.4822, 0.4465)` and `std=(0.2023, 0.1994, 0.2010)`. In this case, it is similar to the normalization of `mean=114.3884` and `std=58.3021`, which of course leads to some accuracy loss. If you want to have higher accuracy, you can try out the following things.
 
 1. Unify the normalization parameters of the channels before training the floating-point model or before QAT training
 2. Make sure `mean` is set to an integer, because the corresponding quantization parameter `zero_point` can only be an integer.

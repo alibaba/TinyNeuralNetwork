@@ -29,12 +29,12 @@ class SimpleLSTM(nn.Module):
 
 
 def main_worker(args):
-    # Although the following example works, we strongly encourge you to use the code example under the `converter`
-    # directory for dynamic quantization. The reason are listed below.
+    # Although the following example works, we strongly encourage you to use the code example under the `converter`
+    # directory for dynamic quantization. The reasons are listed below.
     #  (a) TFLiteConverter supports dynamic quantization for ops including `Conv2d` and `DepthwiseConv2d`, while
     #      `DynamicQuantizer` doesn't
-    #  (b) `DynamicQuantizer` leads to more quantization errors for LSTMs, as the weights of all gates are view
-    #       as a whole in PyTorch, but are viewed as sepeated tensors in Tensorflow.
+    #  (b) `DynamicQuantizer` leads to more quantization errors for LSTMs, as the weights of all gates are viewed
+    #       as a whole in PyTorch, but are viewed as separate tensors in Tensorflow.
 
     with model_tracer():
         model = SimpleLSTM(args.input_size, args.hidden_size, args.num_layers, args.num_classes)
