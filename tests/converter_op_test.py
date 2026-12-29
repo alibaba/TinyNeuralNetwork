@@ -7339,6 +7339,26 @@ class ConverterQuantizedOPTester(unittest.TestCase):
         assert_close(dummy_output, tfl_output, atol=256, rtol=256)
 
     @unittest.skipIf(not hasattr(torch.nn.quantized, 'Linear'), 'Quantized linear is not supported')
+    def test_quantized_linear_requant_scale_above_one(self):
+        class Model(nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.q_func = torch.nn.quantized.Linear(10, 10)
+                self.q_func.scale = 1e-4
+
+            def forward(self, x):
+                return self.q_func(x)
+
+        model = Model()
+        model.eval()
+
+        dummy_input = torch.quantize_per_tensor(torch.randn(1, 10), 0.5, 128, torch.quint8)
+        model_path = get_model_path()
+
+        converter = TFLiteConverter(model, dummy_input, model_path, nchw_transpose=False)
+        converter.convert()
+
+    @unittest.skipIf(not hasattr(torch.nn.quantized, 'Linear'), 'Quantized linear is not supported')
     def test_quantized_linear_int8(self):
         class Model(nn.Module):
             def __init__(self) -> None:
