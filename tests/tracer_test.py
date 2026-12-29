@@ -2,8 +2,12 @@ import os
 import re
 import unittest
 import gc
+import tempfile
 
-from tinynn.graph.tracer import trace, model_tracer
+import torch
+import torch.nn as nn
+
+from tinynn.graph.tracer import module_constructor_lines, trace, model_tracer
 from common_utils import collect_custom_models, collect_torchvision_models, prepare_inputs, IS_CI
 
 
@@ -83,6 +87,29 @@ class TestModelMeta(type):
 
 class TestModel(unittest.TestCase, metaclass=TestModelMeta):
     pass
+
+
+class TestConstructorLines(unittest.TestCase):
+    def test_stale_constructor_line_is_not_used(self):
+        class Net(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.register_buffer('scale', torch.ones(1, 4))
+
+            def forward(self, x):
+                return x * self.scale
+
+        with model_tracer():
+            graph = trace(Net(), torch.randn(1, 4))
+            # What a freed module leaves behind when the buffer's ConstantNode reuses its id()
+            module_constructor_lines[id(graph.constant_nodes[0].module)] = 'torch.nn.Identity()'
+            with tempfile.TemporaryDirectory() as d:
+                graph.generate_code(f'{d}/net.py', f'{d}/net.pth', 'Net')
+                with open(f'{d}/net.py') as f:
+                    code = f.read()
+
+        self.assertIn('register_buffer("scale"', code)
+        self.assertNotIn('Identity', code)
 
 
 if __name__ == '__main__':

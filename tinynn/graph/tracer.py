@@ -169,6 +169,13 @@ mod_param_update_warning_ignore = GlobalData(False)
 skip_modules = set()
 
 
+def register_constructor_line(obj, line: str):
+    """Records the constructor line of `obj` with a weakref, so that an object reusing its id() later
+    is not mistaken for it"""
+    module_constructor_lines[id(obj)] = line
+    module_constructor_weakrefs[id(obj)] = weakref.ref(obj)
+
+
 class TraceNode(object):
     """A basic data structure to represent a node in the computation graph"""
 
@@ -617,7 +624,7 @@ class TraceFunction(object):
                     new_arg.append(r)
                 elif isinstance(a, torch.nn.quantized.FloatFunctional):
                     float_functional_cls = type(a)
-                    module_constructor_lines[id(a)] = f'{qualified_name(float_functional_cls, short=True)}()'
+                    register_constructor_line(a, f'{qualified_name(float_functional_cls, short=True)}()')
 
                     new_node = TraceNode(a)
                     current_graph().nodes_map[new_node.unique_name] = new_node
@@ -1027,8 +1034,7 @@ def new_init_gen(orig_init, key: str):
                         log.info(f'Constructor of {class_fullname} registered')
                         full_args_content = args_as_string(args, kwargs)
                         orig_constructor_line = f'{class_fullname}({full_args_content})'
-                        module_constructor_lines[id(obj)] = orig_constructor_line
-                        module_constructor_weakrefs[id(obj)] = weakref.ref(obj)
+                        register_constructor_line(obj, orig_constructor_line)
                 else:
                     module_constructor_traced.remove(id(obj))
                     if not actual_class_name.startswith('torch.'):
@@ -2264,7 +2270,10 @@ class TraceGraph(object):
 
             generated_node.append(node.unique_name)
             mod_ids.append(id(node.module))
-            if id(node.module) in module_constructor_lines:
+            if (
+                id(node.module) in module_constructor_lines
+                and module_constructor_weakrefs.get(id(node.module), type(None))() is node.module
+            ):
                 root_ns = qualified_name(node.type()).split('.')[0]
                 if isinstance(node.module, TraceFunction) and (
                     node.module.full_name.startswith('torch.')
